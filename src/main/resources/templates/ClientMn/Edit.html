@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{shared/_layoutAdmin :: layout(~{::title}, ~{::#main-content})}">
+
+    <title>Phân quyền tài khoản - ToSix Admin</title>
+
+    <div id="main-content">
+        <div class="row justify-content-center mt-4">
+            <div class="col-md-8">
+                <div class="card shadow border-0">
+                    <div class="card-header bg-primary text-white py-3">
+                        <h4 class="m-0"><i class="fa-solid fa-user-gear me-2"></i>Phân quyền & Thông tin chi tiết</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <form th:action="@{/ClientMn/Edit}" method="post">
+                            
+                            <input type="hidden" name="matk" th:value="${tk.matk}" />
+
+                            <div class="row">
+                                <div class="col-md-7 border-end">
+                                    <h5 class="text-muted mb-4"><i class="fa-solid fa-circle-info"></i> Thông tin khách hàng</h5>
+
+                                    <div class="mb-3">
+                                        <label class="fw-bold mb-1">Họ và tên:</label>
+                                        <input type="text" class="form-control bg-light" th:value="${tk.tenkh}" readonly />
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="fw-bold mb-1">Email:</label>
+                                        <input type="text" class="form-control bg-light" th:value="${tk.email}" readonly />
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="fw-bold mb-1">Số điện thoại:</label>
+                                        <input type="text" class="form-control bg-light" th:value="${tk.sdt}" readonly />
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="fw-bold mb-1">Địa chỉ:</label>
+                                        <textarea class="form-control bg-light" readonly rows="2" th:text="${tk.diachi}"></textarea>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-5 ps-md-4">
+                                    <h5 class="text-danger mb-4"><i class="fa-solid fa-key"></i> Cấp quyền hệ thống</h5>
+
+                                    <div class="p-3 bg-light border rounded">
+                                        <p class="small text-muted mb-3">Vui lòng chọn vai trò cho tài khoản này:</p>
+
+                                        <div class="form-check mb-3">
+                                            <input class="form-check-input" type="radio" name="maquyen" id="roleClient" value="2" 
+                                                   th:checked="${tk.maquyen.maquyen != 1}">
+                                            <label class="form-check-label fw-bold text-success" for="roleClient">
+                                                <i class="fa-solid fa-user me-1"></i> Khách hàng
+                                            </label>
+                                        </div>
+                                        
+                                        <hr class="my-3" />
+                                        
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="maquyen" id="roleAdmin" value="1" 
+                                                   th:checked="${tk.maquyen.maquyen == 1}">
+                                            <label class="form-check-label fw-bold text-danger" for="roleAdmin">
+                                                <i class="fa-solid fa-user-shield me-1"></i> Quản trị viên
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-4 d-grid gap-2">
+                                        <button type="submit" class="btn btn-primary py-2 fw-bold">
+                                            <i class="fa-solid fa-save me-1"></i> Lưu phân quyền
+                                        </button>
+                                        <a th:href="@{/ClientMn/Index}" class="btn btn-outline-secondary">
+                                            <i class="fa-solid fa-arrow-left me-1"></i> Quay lại
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</html>

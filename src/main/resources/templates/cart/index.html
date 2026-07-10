@@ -1,0 +1,68 @@
+<div th:replace="~{shared/_layout :: layout(~{::title}, ~{::#main-content})}">
+
+    <title>Giỏ hàng - ToSix Store</title>
+
+    <div id="main-content">
+        <link th:href="@{/Content/Css/Cart.css}" rel="stylesheet" />
+
+        <div class="container mt-5 pt-4">
+            <div class="cart-wrapper">
+
+                <h3 class="cart-title">Giỏ hàng</h3>
+
+                <div th:if="${cart == null or cart.isEmpty()}" class="text-center my-5">
+                    <p class="fs-5 text-muted">Giỏ hàng của bạn đang trống.</p>
+                    <a th:href="@{/}" class="btn btn-dark">Tiếp tục mua sắm</a>
+                </div>
+
+                <div th:if="${cart != null and !cart.isEmpty()}">
+                    <table class="table cart-table">
+                        <tr th:each="item : ${cart}">
+                            <td>
+                                <div class="cart-product">
+                                    <img th:src="@{'/Content/ImageSP/' + ${item.image}}" class="cart-img" />
+                                    <span th:text="${item.tenSP}">Tên sản phẩm</span>
+                                </div>
+                            </td>
+
+                            <td class="cart-price">
+                                <span th:text="${#numbers.formatDecimal(item.gia, 0, 'POINT', 0, 'COMMA')}"></span> VNĐ
+                            </td>
+
+                            <td class="cart-qty">
+                                <form th:action="@{/Cart/Update}" method="post" class="qty-form">
+                                    <button name="action" value="minus" type="submit">−</button>
+                                    <span th:text="${item.soLuong}">1</span>
+                                    <button name="action" value="plus" type="submit">+</button>
+                                    <input type="hidden" name="MaSP" th:value="${item.maSP}" />
+                                </form>
+                            </td>
+
+                            <td class="cart-total">
+                                <span th:text="${#numbers.formatDecimal(item.thanhTien, 0, 'POINT', 0, 'COMMA')}"></span> VNĐ
+                            </td>
+
+                            <td class="cart-remove">
+                                <form th:action="@{/Cart/Remove}" method="post">
+                                    <input type="hidden" name="MaSP" th:value="${item.maSP}" />
+                                    <button type="submit" class="btn-remove">×</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div class="cart-summary">
+                        <div>
+                            Tổng tiền:
+                            <span th:text="${#numbers.formatDecimal(TongTien, 0, 'POINT', 0, 'COMMA')} + ' VNĐ'" class="fw-bold fs-5 text-danger"></span>
+                        </div>
+
+                        <a th:href="@{/Paying/Index}" class="btn-checkout">
+                            Thanh toán
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

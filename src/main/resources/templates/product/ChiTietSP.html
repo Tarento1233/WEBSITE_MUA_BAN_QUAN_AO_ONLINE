@@ -1,0 +1,242 @@
+<div th:replace="~{shared/_layout :: layout(~{::title}, ~{::#main-content})}">
+
+    <title th:text="${sp.tensp} + ' - ToSix Store'">Chi tiết sản phẩm</title>
+
+    <div id="main-content">
+        <style>
+            .product-header-line { border-top: 1px solid #000; margin-bottom: 20px; padding-top: 10px; }
+            .thumb-img {
+                width: 60px; height: 60px; object-fit: contain; border: 1px solid #eee;
+                border-radius: 8px; padding: 5px; cursor: pointer; transition: 0.2s;
+            }
+            .thumb-img:hover, .thumb-img.active { border-color: #000; }
+            .btn-add-cart { background-color: white; border: 1px solid #333; color: #333; font-weight: bold; border-radius: 5px; text-transform: uppercase; }
+            .btn-add-cart:hover { background-color: #f8f9fa; }
+            .btn-buy-now { background-color: black; border: 1px solid black; color: white; font-weight: bold; border-radius: 5px; text-transform: uppercase; }
+            .btn-buy-now:hover { opacity: 0.8; }
+            .review-box { border: 1px solid #333; border-radius: 8px; padding: 20px; position: relative; }
+            .user-avatar { width: 40px; height: 40px; background-color: #007bff; border-radius: 50%; display: inline-block; }
+            .review-thumbs img { width: 50px; height: 50px; border-radius: 5px; object-fit: cover; border: 1px solid #ddd; margin-right: 10px; }
+            
+            /* Lưới sản phẩm liên quan */
+            .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 25px; margin-top: 20px; }
+            .product-card { box-shadow: 0 3px 8px rgba(0,0,0,0.3); border-radius: 10px; padding: 15px; background: white; text-align: center; transition: 0.2s; }
+            .product-card:hover { transform: translateY(-5px); box-shadow: 0 6px 15px rgba(0,0,0,0.35); }
+            .product-card img { width: 100%; height: 200px; object-fit: contain; }
+            .product-card .title { margin-top: 10px; font-size: 18px; font-weight: bold; min-height: 65px; color: #000; }
+            .product-card .price { margin-top: 5px; font-size: 17px; font-weight: bold; color: red; }
+
+            .desc-content { line-height: 1.8; color: #333; position: relative; }
+            .desc-truncate { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+            .btn-expand { color: #007bff; font-weight: 600; cursor: pointer; display: inline-block; margin-top: 10px; }
+
+            .color-option { position: relative; }
+            .color-option input { display: none; }
+            .color-option span {
+                display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+                border: 2px solid #ccc; border-radius: 6px; cursor: pointer; transition: 0.2s;
+            }
+            .color-option input:checked + span { border-color: black; background-color: rgba(0,0,0,0.05); }
+
+            .qty-btn { width: 40px; height: 40px; background: #edf2f7; border: none; font-weight: bold; color: #333; transition: 0.2s; }
+            .qty-btn:hover { background: #e2e8f0; }
+            .qty-input { width: 60px; text-align: center; border: 1px solid #edf2f7; border-left: none; border-right: none; font-weight: 600; }
+        </style>
+
+        <div class="container mt-5 pt-5">
+
+            <div class="product-header-line">
+                <h3 class="fw-bold" th:text="${sp.tensp}">Tên Sản Phẩm</h3>
+            </div>
+            <hr />
+
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="border rounded p-4 d-flex justify-content-center align-items-center mb-3">
+                        <img id="mainimg" th:src="@{'/Content/ImageSP/' + ${sp.anhchinh}}" class="img-fluid" style="max-height: 400px;" 
+                             th:data-img="${sp.anhchinh}" onclick="change(this.getAttribute('data-img'))" />
+                    </div>
+                    
+                    <div class="d-flex gap-2 justify-content-start">
+                        <th:block th:if="${Image != null}">
+                            <div class="thumbnail-container" style="margin: 0 auto;">
+                                <img th:each="img : ${Image}" class="thumb-img" th:src="@{'/Content/ImageSP/' + ${img.link}}" 
+                                     th:data-img="${img.link}" onclick="change(this.getAttribute('data-img'))" />
+                            </div>
+                        </th:block>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <h4 class="text-danger fw-bold mb-3" th:text="'Đơn giá: ' + ${#numbers.formatDecimal(sp.giaban, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></h4>
+
+                    <p class="mb-2"><b>Thương hiệu:</b> <span th:text="${TH}"></span></p>
+                    <p class="mb-2"><b>Ngày ra mắt:</b> <span th:text="${#dates.format(sp.ngaynhap, 'dd/MM/yyyy')}"></span></p>
+                    <p class="mb-3"><b>Số lượng:</b> <span th:text="${sp.soluong}"></span></p>
+
+                    <div>
+                        <form class="product-form" th:action="@{/Cart/AddToCart}" method="post">
+                            <input type="hidden" id="masp" name="masp" th:value="${sp.masp}" />
+                            <input type="hidden" id="matk" name="matk" th:value="${session.UserID}" />
+                            
+                            <label class="fw-bold mb-2">Màu sắc:</label>
+                            <div class="d-flex gap-2 flex-wrap">
+                               <label class="color-option" th:each="m : ${UniqueColors}">
+                                    <input type="radio" name="mam" th:value="${m.mau.mam}" 
+                                           th:data-img="${m.link}" onclick="change(this.getAttribute('data-img'))" />
+                                    <span>
+                                        <img th:src="@{'/Content/ImageSP/' + ${m.link}}" style="width:40px;height:40px;object-fit:contain;" />
+                                        <th:block th:text="${m.mau.tenm}"></th:block>
+                                    </span>
+                                </label>
+                            </div>
+
+                          <label class="fw-bold mb-2 mt-3">Kích cỡ:</label>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <label class="color-option" th:each="s : ${UniqueSizes}">
+                                    <input type="radio" name="mas" th:value="${s.size1.mas}" />
+                                    <span th:text="${s.size1.tens}"></span>
+                                </label>
+                            </div>
+
+                            <div class="mb-2 mt-3">
+                                <label class="fw-bold mb-2 d-block">Số lượng:</label>
+                                <div class="d-flex align-items-center">
+                                    <button type="button" class="qty-btn rounded-start" id="dec">-</button>
+                                    <input type="number" id="quantity" name="quantity" min="1" value="1" class="qty-input form-control shadow-none" readonly />
+                                    <button type="button" class="qty-btn rounded-end" id="inc">+</button>
+                                </div>
+                            </div>
+                            <br />
+
+                            <th:block th:if="${session.UserID != null}">
+                                <div class="d-flex gap-3">
+                                    <button class="btn btn-add-cart py-2 px-4 w-50" type="submit">THÊM GIỎ HÀNG</button>
+                                    <button class="btn btn-buy-now py-2 px-4 w-50" th:formaction="@{/Cart/BuyNow}" formmethod="post">MUA NGAY</button>
+                                </div>
+                            </th:block>
+                            <th:block th:unless="${session.UserID != null}">
+                                <div class="d-flex gap-3">
+                                    <a th:href="@{/Account/Login}" class="btn btn-add-cart py-2 px-4 w-50 text-center text-decoration-none">THÊM GIỎ HÀNG</a>
+                                    <a th:href="@{/Account/Login}" class="btn btn-buy-now py-2 px-4 w-50 text-center text-decoration-none">MUA NGAY</a>
+                                </div>
+                            </th:block>
+                        </form>
+                    </div>
+
+                    <div class="mb-4 mt-4">
+                        <strong>Mô tả:</strong>
+                        <div class="desc-content">
+                            <div id="textdis" class="desc-truncate" th:utext="${sp.mota != null ? #strings.replace(sp.mota, '&#10;', '<br>') : ''}">
+                            </div>
+                            <div id="btnXem" class="btn-expand text-center w-100 mt-2">
+                                <i class="fa-solid fa-chevron-down"></i> Xem thêm
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <th:block th:if="${Reviews != null and !Reviews.isEmpty()}">
+                <div class="review-box mb-4" th:each="r : ${Reviews}">
+                    <div class="d-flex">
+                        <div class="me-3">
+                            <img th:src="@{'/Content/Avatar/' + ${r.TaiKhoan.anhdaidien != null ? r.TaiKhoan.anhdaidien : 'macdinh.png'}}" class="user-avatar" style="object-fit:cover;" />
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="fw-bold mb-1" th:text="${r.TaiKhoan.tenkh}"></h6>
+                            <p class="mb-2" th:text="${r.mota}"></p>
+                        </div>
+                    </div>
+                    <div class="text-end text-warning">
+                        <th:block th:each="i : ${#numbers.sequence(1, 5)}">
+                            <span th:if="${i <= r.sosao}">★</span>
+                            <span th:unless="${i <= r.sosao}" class="text-muted">★</span>
+                        </th:block>
+                    </div>
+                </div>
+            </th:block>
+            <th:block th:unless="${Reviews != null and !Reviews.isEmpty()}">
+                <p class="text-muted">Chưa có đánh giá nào cho sản phẩm này.</p>
+            </th:block>
+
+            <hr class="my-5" />
+
+            <div class="container">
+                <div class="d-flex">
+                    <div style="width: 350px; height: 50px; box-shadow: 0 6px 10px rgba(0, 0, 0, 0.4); background-color: white; text-align: center; border-radius: 10px;">
+                        <h3 style="font-weight: bold; line-height: 50px;">SẢN PHẨM LIÊN QUAN</h3>
+                    </div>
+                    <hr style="color: black; width: calc(100% - 300px); line-height: 50px; margin-top: 24px;" />
+                </div>
+
+                <div style="box-shadow: 0 6px 10px rgba(0, 0, 0, 0.4); border-radius: 10px; padding: 20px; margin-top: 20px; background:white;">
+                    <div class="product-grid">
+                        <article class="product-card" th:each="spLQ : ${LQ}">
+                            <a th:href="@{'/Product/ChiTietSP?masp=' + ${spLQ.masp}}" style="text-decoration: none;">
+                                <img th:src="@{'/Content/ImageSP/' + ${spLQ.anhchinh}}" th:alt="${spLQ.tensp}" />
+                                <h4 class="title" th:text="${spLQ.tensp}"></h4>
+                                <p class="price" th:text="${#numbers.formatDecimal(spLQ.giaban, 0, 'COMMA', 0, 'POINT')} + ' VND'"></p>
+                            </a>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function change(src) {
+                document.getElementById('mainimg').src = '/Content/ImageSP/' + src;
+                document.querySelectorAll('.thumb-img').forEach(img => img.classList.remove('active'));
+                if(event) event.target.classList.add('active');
+            }
+
+            const textDesc = document.getElementById("textdis");
+            const btnExpand = document.getElementById("btnXem");
+
+            if (textDesc && textDesc.scrollHeight <= textDesc.clientHeight) {
+                if(btnExpand) btnExpand.style.display = 'none';
+            }
+
+            if(btnExpand){
+                btnExpand.onclick = () => {
+                    textDesc.classList.toggle("desc-truncate");
+                    if (!textDesc.classList.contains("desc-truncate")) {
+                        btnExpand.innerHTML = '<i class="fa-solid fa-chevron-up"></i> Thu gọn';
+                    } else {
+                        btnExpand.innerHTML = '<i class="fa-solid fa-chevron-down"></i> Xem thêm';
+                    }
+                };
+            }
+
+            const val = document.getElementById('quantity');
+            document.getElementById('dec').addEventListener('click', () => {
+                let invalue = parseInt(val.value);
+                if (invalue > 1) val.value = invalue - 1;
+            });
+            document.getElementById('inc').addEventListener('click', () => {
+                let invalue = parseInt(val.value);
+                val.value = invalue + 1;
+            });
+
+            document.addEventListener("DOMContentLoaded", function () {
+                document.querySelectorAll(".product-form").forEach(form => {
+                    form.addEventListener("submit", function (e) {
+                        const mau = this.querySelector("input[name='mam']:checked");
+                        const size = this.querySelector("input[name='mas']:checked");
+
+                        if (!mau) {
+                            e.preventDefault();
+                            alert("Vui lòng chọn màu sắc!");
+                            return;
+                        }
+                        if (!size) {
+                            e.preventDefault();
+                            alert("Vui lòng chọn kích cỡ!");
+                        }
+                    });
+                });
+            });
+        </script>
+    </div>
+</div>

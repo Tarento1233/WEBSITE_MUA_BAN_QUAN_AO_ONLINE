@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{shared/_layout :: layout(~{::title}, ~{::#main-content})}">
+
+    <title>Đơn hàng của tôi - ToSix Store</title>
+
+    <div id="main-content">
+        <div class="container mt-5 pt-4">
+            <h4 class="fw-bold mb-4">LỊCH SỬ ĐƠN HÀNG</h4>
+
+            <div th:if="${Success != null}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <span th:text="${Success}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <div th:if="${orders == null or orders.isEmpty()}" class="text-center my-5">
+                <p class="text-muted fs-5">Bạn chưa có đơn hàng nào.</p>
+                <a th:href="@{/}" class="btn btn-outline-dark">Mua sắm ngay</a>
+            </div>
+
+            <div th:if="${orders != null and !orders.isEmpty()}" class="table-responsive">
+                <table class="table table-hover align-middle border">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Ngày đặt</th>
+                            <th>Địa chỉ giao</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="order : ${orders}">
+                            <td class="fw-bold" th:text="'#' + ${order.mahd}"></td>
+                            <td th:text="${#dates.format(order.ngaylap, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td th:text="${order.diachigiaohang}"></td>
+                            <td class="text-danger fw-bold" th:text="${#numbers.formatDecimal(order.tongtien, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                            <td>
+                                <span class="badge" 
+                                      th:classappend="${order.tinhtrang == 'Chờ xác nhận' ? 'bg-warning' : 
+                                                       (order.tinhtrang == 'Đã hủy' ? 'bg-danger' : 'bg-success')}"
+                                      th:text="${order.tinhtrang}"></span>
+                            </td>
+                            <td class="text-center">
+                                <form th:if="${order.tinhtrang == 'Chờ xác nhận'}" 
+                                      th:action="@{/Order/CancelOrder}" method="post" 
+                                      style="display: inline;" onsubmit="return confirm('Bạn có chắc muốn hủy đơn này?')">
+                                    <input type="hidden" name="id" th:value="${order.mahd}" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Hủy đơn</button>
+                                </form>
+
+                                <a th:if="${order.tinhtrang == 'Đã hoàn thành'}" 
+                                   th:href="@{/Order/ReviewOrder(mahd=${order.mahd})}" 
+                                   class="btn btn-sm btn-dark">Đánh giá</a>
+
+                                <form th:if="${order.tinhtrang == 'Đã hoàn thành'}" 
+                                      th:action="@{/Order/RequestReturn}" method="post" style="display: inline;">
+                                    <input type="hidden" name="id" th:value="${order.mahd}" />
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary ms-1">Đổi trả</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</html>

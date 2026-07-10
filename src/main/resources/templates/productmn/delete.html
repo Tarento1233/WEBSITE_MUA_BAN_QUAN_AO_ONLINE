@@ -1,0 +1,65 @@
+<div th:replace="~{shared/_layoutAdmin :: layout(~{::title}, ~{::#main-content})}">
+    <title>Xóa sản phẩm - Admin</title>
+
+    <div id="main-content">
+        <div class="row justify-content-center mt-5">
+            <div class="col-md-8">
+                <div class="card border-danger shadow">
+                    <div class="card-header bg-danger text-white">
+                        <h4 class="m-0"><i class="fa-solid fa-triangle-exclamation"></i> XÁC NHẬN XÓA SẢN PHẨM</h4>
+                    </div>
+                    <div class="card-body">
+                        
+                        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+                        <div class="text-center mb-4">
+                            <h5 class="text-danger">Bạn có chắc chắn muốn xóa sản phẩm này?</h5>
+                            <p class="text-muted fst-italic">Hành động này sẽ xóa sản phẩm khỏi danh sách hiển thị.</p>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 text-center">
+                                <img th:src="@{'/Content/ImageSP/' + ${sanpham.anhchinh}}"
+                                     style="width: 100%; max-height: 250px; object-fit: contain; border: 1px solid #ddd; padding: 5px; border-radius: 5px;"
+                                     onerror="this.src='/Content/ImageSP/no-image.png'" />
+                            </div>
+
+                            <div class="col-md-8">
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <td class="fw-bold" style="width: 120px">Tên SP:</td>
+                                        <td class="fs-5" th:text="${sanpham.tensp}"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold">Mã SP:</td>
+                                        <td th:text="'#' + ${sanpham.masp}"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold">Giá bán:</td>
+                                        <td class="text-danger fw-bold" th:text="${#numbers.formatDecimal(sanpham.giaban, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold">Danh mục:</td>
+                                        <td th:text="${sanpham.madm != null ? sanpham.madm.tendm : 'Chưa cập nhật'}"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold">Tồn kho:</td>
+                                        <td th:text="${sanpham.soluong}"></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 text-end border-top pt-3">
+                            <form th:action="@{/ProductMn/Delete}" method="post">
+                                <input type="hidden" name="id" th:value="${sanpham.masp}" />
+                                <button type="submit" class="btn btn-danger px-4"><i class="fa-solid fa-trash"></i> Xác nhận Xóa</button>
+                                <a th:href="@{/ProductMn/Index}" class="btn btn-secondary px-4">Quay lại</a>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

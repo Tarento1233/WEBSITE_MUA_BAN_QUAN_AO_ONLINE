@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{shared/_layout :: layout(~{::title}, ~{::#main-content})}">
+
+    <title>Thanh toán - ToSix Store</title>
+
+    <div id="main-content">
+        <style>
+            .btn-order { background-color: #414345; color: #ffffff; border: none; }
+            .btn-order:hover { background-color: #654321; color: #ffffff; }
+            .tech-card-header { display: flex; align-items: center; gap: 10px; padding: 14px 20px; font-size: 16px; font-weight: 600; color: #000; }
+            .tech-card-body { position: relative; padding: 20px 24px; }
+            .shipping-info-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 15px; }
+            .shipping-info-row i { width: 20px; text-align: center; color: #333; font-size: 16px; }
+            .shipping-info-row b { min-width: 130px; font-weight: 600; }
+            .shipping-info-row span { color: #444; }
+            .checkout-page { max-width: 1100px; margin: auto; }
+            .box-option { border: 1px solid #ccc; padding: 12px; border-radius: 6px; cursor: pointer; transition: .2s; }
+            .box-option:hover { border-color: #000; }
+            .box-option:has(input:checked) { border: 2px solid #000; background: #f8f9fa; }
+            .voucher-item { display: none; }
+            .voucher-item.show { display: block; }
+            .product-img { width: 80px; height: 80px; object-fit: contain; }
+            .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 9999; justify-content: center; align-items: center; }
+            .modal-content { background: white; width: 420px; padding: 35px 30px; border-radius: 16px; text-align: center; border:none; }
+            .modal-icon { font-size: 60px; color: #dc3545; margin-bottom: 15px; }
+            .modal-title { font-size: 1.2rem; font-weight: 600; margin-bottom: 20px; }
+            .modal-actions { display: flex; justify-content: center; gap: 15px; }
+            .modal-btn { padding: 10px 28px; border-radius: 8px; color: #ffffff !important; text-decoration: none; font-weight: 600; border:none; cursor: pointer; }
+            .modal-btn-cancel { background: #6c757d; }
+            .modal-btn-confirm { background: #dc3545; }
+        </style>
+
+        <div class="container checkout-page mt-5 pt-4">
+            <h4 class="text-center fw-bold mb-4">THANH TOÁN GIỎ HÀNG</h4>
+
+            <div class="card mb-4 p-3 shadow-sm border-0">
+                <h5 class="fw-bold mb-3">Sản phẩm trong giỏ hàng</h5>
+                <div th:each="item : ${Cart}" class="row align-items-center border-bottom py-2">
+                    <div class="col-md-2 text-center">
+                        <img th:src="@{'/Content/ImageSP/' + ${item.image}}" class="product-img" />
+                    </div>
+                    <div class="col-md-4" th:text="${item.tenSP}"></div>
+                    <div class="col-md-2 text-center" th:text="'x ' + ${item.soLuong}"></div>
+                    <div class="col-md-2 text-end" th:text="${#numbers.formatDecimal(item.gia, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></div>
+                    <div class="col-md-2 text-end fw-bold" th:text="${#numbers.formatDecimal(item.thanhTien, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></div>
+                </div>
+            </div>
+
+            <div class="card mb-4 shadow-sm border-0">
+                <div class="tech-card-header border-bottom">
+                    <h5 class="fw-bold m-0">Thông tin giao hàng</h5>
+                </div>
+                <div class="tech-card-body" th:if="${TK != null}">
+                    <div class="shipping-info-row">
+                        <i class="fa-solid fa-user"></i>
+                        <b>Tên người nhận:</b>
+                        <span th:text="${TK.tenkh}"></span>
+                    </div>
+                    <div class="shipping-info-row">
+                        <i class="fa-solid fa-phone"></i>
+                        <b>Số điện thoại:</b>
+                        <span th:text="${TK.sdt}"></span>
+                    </div>
+                    <div class="shipping-info-row">
+                        <i class="fa-solid fa-map-location-dot"></i>
+                        <b>Địa chỉ:</b>
+                        <span th:text="${TK.diachi}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <form method="get" th:action="@{/Paying/Index}">
+                <input type="hidden" name="gg" th:value="${GiamGia != null ? GiamGia.magg : 0}" />
+                <input type="hidden" name="tt" th:value="${TT}" />
+                <div class="card mb-4 p-3 shadow-sm border-0">
+                    <h5 class="fw-bold mb-3">Hình thức giao hàng</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="box-option d-block">
+                                <input type="radio" name="ship" value="0" hidden th:checked="${Ship.compareTo(T(java.math.BigDecimal).ZERO) == 0}" onchange="this.form.submit()" />
+                                <b>Tiêu chuẩn</b><br><small>2 – 3 ngày làm việc</small><br /><small>Phí: 0 VNĐ</small>
+                            </label>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="box-option d-block">
+                                <input type="radio" name="ship" value="30000" hidden th:checked="${Ship.compareTo(new java.math.BigDecimal('30000')) == 0}" onchange="this.form.submit()" />
+                                <b>Hỏa tốc</b><br /><small>Khoảng 4 giờ</small><br /><small>Phí: 30,000 VNĐ</small>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <form method="get" th:action="@{/Paying/Index}">
+                <input type="hidden" name="ship" th:value="${Ship}" />
+                <input type="hidden" name="tt" th:value="${TT}" />
+                <div class="card mb-4 p-3 shadow-sm border-0">
+                    <h5 class="fw-bold mb-3">Mã giảm giá</h5>
+                    <div class="row" id="voucherList">
+                        <div th:each="g : ${GG}" class="col-md-6 mb-2 voucher-item">
+                            <label class="box-option d-block">
+                                <input type="radio" name="gg" th:value="${g.magg}" hidden th:checked="${GiamGia != null && GiamGia.magg == g.magg}" onchange="this.form.submit()" />
+                                <b th:text="'Giảm ' + ${g.mucgiam} + ' %'"></b><br />
+                                <small th:text="${#dates.format(g.ngaybd, 'dd/MM/yyyy')} + ' - ' + ${#dates.format(g.ngaykt, 'dd/MM/yyyy')}"></small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="text-center mt-2"><a href="javascript:void(0)" id="btnXemThem">Xem thêm</a></div>
+                </div>
+            </form>
+
+            <form method="get" th:action="@{/Paying/Index}">
+                <input type="hidden" name="ship" th:value="${Ship}" />
+                <input type="hidden" name="gg" th:value="${GiamGia != null ? GiamGia.magg : 0}" />
+                <div class="card mb-4 p-3 shadow-sm border-0">
+                    <h5 class="fw-bold mb-3">Hình thức thanh toán</h5>
+                    <div th:each="pay : ${ {'Thanh toán khi nhận hàng (COD)', 'Thanh toán ngân hàng', 'Ví điện tử', 'Thanh toán ví trả sau'} }">
+                        <label class="box-option d-block mb-2">
+                            <input type="radio" name="tt" th:value="${pay}" hidden th:checked="${TT == pay}" onchange="this.form.submit()" />
+                            <span th:text="${pay}"></span>
+                        </label>
+                    </div>
+                </div>
+            </form>
+
+            <div class="card p-3 mb-4 shadow-sm border-0">
+                <div class="d-flex justify-content-between"><span>Tiền hàng:</span><span th:text="${#numbers.formatDecimal(TienHang, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span></div>
+                <div class="d-flex justify-content-between"><span>Vận chuyển:</span><span th:text="${#numbers.formatDecimal(Ship, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span></div>
+                <div class="d-flex justify-content-between"><span>Giảm giá:</span><span th:text="'-' + ${#numbers.formatDecimal(TienGiam, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span></div>
+                <hr /><div class="d-flex justify-content-between text-danger fw-bold fs-5"><span>Tổng tiền:</span><span th:text="${#numbers.formatDecimal(TongTien, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span></div>
+            </div>
+
+            <div th:if="${TT == 'Thanh toán ngân hàng' || TT == 'Ví điện tử' || TT == 'Thanh toán ví trả sau'}">
+                <button type="button" class="btn btn-order w-100 py-3 fw-bold QRbank">ĐẶT HÀNG & THANH TOÁN QR</button>
+            </div>
+            <div th:unless="${TT == 'Thanh toán ngân hàng' || TT == 'Ví điện tử' || TT == 'Thanh toán ví trả sau'}">
+                <form method="post" th:action="@{/Paying/ThanhToanCOD}">
+                    <button type="submit" class="btn btn-order w-100 py-3 fw-bold">ĐẶT HÀNG (COD)</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="modalQR" class="modal-overlay">
+            <div class="modal-content">
+                <div class="modal-icon"><i class="fa-solid fa-building-columns"></i></div>
+                <div class="modal-title">Vui lòng quét mã QR để thanh toán</div>
+                <div class="text-center mb-3">
+                    <img th:src="@{/Paying/QRThanhToan(soTien=${TongTien.intValue()}, noiDung='Thanh toan don hang')}" width="250" />
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="modal-btn modal-btn-cancel" onclick="document.getElementById('modalQR').style.display='none'">Hủy</button>
+                    <form method="post" th:action="@{/Paying/XacNhanThanhToan}"><button type="submit" class="modal-btn modal-btn-confirm">Xác nhận đã chuyển</button></form>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const vouchers = document.querySelectorAll(".voucher-item");
+                const btn = document.getElementById("btnXemThem");
+                function showDefault() { vouchers.forEach((v, i) => { if (i < 2) v.classList.add("show"); else v.classList.remove("show"); }); }
+                showDefault();
+                if(btn) { btn.addEventListener("click", function () {
+                    const isExpanded = btn.innerText === "Thu gọn";
+                    if (isExpanded) { showDefault(); btn.innerText = "Xem thêm"; }
+                    else { vouchers.forEach(v => v.classList.add("show")); btn.innerText = "Thu gọn"; }
+                }); }
+                const qrBtns = document.querySelectorAll('.QRbank');
+                qrBtns.forEach(btn => { btn.addEventListener('click', function () { document.getElementById('modalQR').style.display = 'flex'; }); });
+                document.getElementById('modalQR').addEventListener('click', function (e) { if (e.target === this) this.style.display = 'none'; });
+            });
+        </script>
+    </div>
+</div>
+</html>

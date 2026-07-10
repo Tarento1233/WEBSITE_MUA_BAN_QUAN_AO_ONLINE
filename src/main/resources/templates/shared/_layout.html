@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:fragment="layout(title, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <title th:replace="${title}">ToSix Store</title>
+    
+    <link rel="stylesheet" th:href="@{/Content/bootstrap.css}" />
+    <link rel="stylesheet" th:href="@{/Content/Css/Style.css}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/Scripts/jquery-3.7.1.js}"></script>
+    <script th:src="@{/Scripts/jquery.validate.js}"></script>
+    <script th:src="@{/Scripts/jquery.validate.unobtrusive.js}"></script>
+</head>
+<body>
+    <nav class="navbar navbar-expand fixed-top navbar-dark bg-black">
+        <div class="navbar-overlay container align-items-center justify-content-around" style="height: 50px;">
+            <a class="navbar-brand w-25" th:href="@{/}">
+                <img th:src="@{/Content/Image/logo_white.png}" style="height: 70px;" />
+            </a>
+
+            <div class="navbar-collapse w-75">
+                <ul class="navbar-nav text-light">
+                    <li class="nav-item m-3 line">
+                        <a class="nav-link" th:href="@{/}"> Home </a>
+                    </li>
+                    <li class="nav-item m-3 line">
+                        <a class="nav-link" th:href="@{/Product/Index}"> Products </a>
+                    </li>
+                    <li class="nav-item m-3 line">
+                        <a class="nav-link" th:href="@{/contact}"> Contact </a>
+                    </li>
+
+                    <th:block th:if="${session.UserName != null}">
+                        <li class="nav-item dropdown m-3 line">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2 text-light fw-bold"
+                               href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                
+                                <img th:src="@{/Content/Avatar/{img}(img=${session.Avatar != null ? session.Avatar : 'macdinh.png'})}"
+                                     style="width:32px;height:32px;object-fit:cover;border-radius:50%;border:1px solid #fff;" />
+
+                                <span th:text="${session.UserName}">Username</span>
+                            </a>
+
+                            <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="userDropdown">
+                                <li><a class="dropdown-item" th:href="@{/Account/Profile}">Thông tin cá nhân</a></li>
+                                <li><a class="dropdown-item" th:href="@{/Order/MyOrders}">Đơn hàng của tôi</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <a class="dropdown-item text-danger fw-bold" th:href="@{/Account/Logout}">
+                                        <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        <li class="nav-item m-3 line">
+                            <a class="nav-link" th:href="@{/Cart}">
+                                <i class="fa-solid fa-bag-shopping" style="font-size: 20px;"></i>
+                            </a>
+                        </li>
+                    </th:block>
+
+                    <th:block th:unless="${session.UserName != null}">
+                        <li class="nav-item m-3 line">
+                            <a class="nav-link" th:href="@{/Account/Register}"> Register </a>
+                        </li>
+                        <li class="nav-item m-3 line">
+                            <a class="nav-link" th:href="@{/Account/Login}"> Login </a>
+                        </li>
+                    </th:block>
+                </ul>
+            </div>
+
+            <div>
+                <form class="d-flex" role="search">
+                    <input class="form-control me-2" type="search" placeholder=" Search" aria-label="Search" style="width: 300px; height: 40px; border-radius: 20px;" />
+                    <button class="btn btn-outline-light" type="submit" style="width: 40px; height: 40px; border-radius: 20px;"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div style="margin-top: 50px;">
+        <div th:replace="${content}"></div>
+    </div>
+
+    <footer class="footer p-5 bg-black" style="color: white; margin-top: 20px;">
+        <div class="footer-container row row-cols-4">
+            <div class="footer-column">
+                <h3>LIÊN HỆ</h3>
+                <p><b>Địa chỉ:</b> 140 Lê Trọng Tấn, phường Sơn Kỳ, quận Tân Phú, TP. HCM</p>
+                <p><b>Hotline:</b> 0907 123 456</p>
+                <p><b>Email:</b> contact@Tosixstore.vn</p>
+                <p><b>Thời gian làm việc:</b> Thứ 2 - Chủ nhật, 8:00 - 21:00</p>
+                <p>
+                    <b>Chi nhánh khác:</b><br>
+                    - 45 Nguyễn Thị Minh Khai, Q.1, TP.HCM<br>
+                    - 12 Đinh Tiên Hoàng, Q. Bình Thạnh, TP.HCM
+                </p>
+            </div>
+
+            <div class="footer-column">
+                <h3>LIÊN KẾT NHANH</h3>
+                <ul style="list-style-type: none; padding-left: 0;">
+                    <li><a href="#" style="color: white; text-decoration: none;">Giới thiệu</a></li>
+                    <li><a href="#" style="color: white; text-decoration: none;">Bài đăng</a></li>
+                    <li><a href="#" style="color: white; text-decoration: none;">Thông tin đăng ký</a></li>
+                    <li><a href="#" style="color: white; text-decoration: none;">Hỗ trợ</a></li>
+                    <li><a href="#" style="color: white; text-decoration: none;">Chính sách bảo mật</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-column">
+                <h3>THEO DÕI CHÚNG TÔI</h3>
+                <p>
+                    <a href="#"><i class="fa-brands fa-facebook me-2" style="color: white "></i></a>
+                    <a href="#"><i class="fa-brands fa-instagram me-2" style="color: white "></i></a>
+                    <a href="#"><i class="fa-brands fa-tiktok me-2" style="color: white "></i></a>
+                </p>
+                <h3>ĐĂNG KÝ NHẬN TIN</h3>
+                <form class="subscribe-form">
+                    <div class="d-flex">
+                        <input class="form-control me-3 mb-2" type="email" placeholder="Nhập email..." required style="width: calc(100% - 120px)">
+                        <button class="btn btn-primary mb-2" type="submit">Đăng ký</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="footer-column">
+                <h3>GIỚI THIỆU CỬA HÀNG</h3>
+                <p>ToSix Store là cửa hàng thời trang hiện đại tại Việt Nam...</p>
+                <p><b>“ToSix - Cửa hàng thời trang hiện đại”</b></p>
+            </div>
+        </div>
+
+        <div style="margin-top: 10px;">
+            <h5 style="margin-bottom: 15px;">VỊ TRÍ CỬA HÀNG</h5>
+             <iframe src="https://www.google.com/maps?q=140+Lê+Trọng+Tấn,+Tân+Phú,+TP+HCM&output=embed"
+                    style="width: 100%; height: 250px; border: 0; border-radius: 8px;" 
+                    allowfullscreen="" loading="lazy"></iframe>
+        </div>
+
+        <hr>
+        <div class="footer-bottom text-center">
+            <p>© 2026 ToSix Store. Mọi quyền được bảo lưu.</p>
+        </div>
+    </footer>
+
+    <!-- Chatbot AI Nổi ở góc dưới bên phải -->
+    <div id="aiChatBubble" class="position-fixed bottom-0 end-0 m-4" style="z-index: 1050; cursor: pointer;">
+        <div class="bg-black text-white rounded-circle d-flex align-items-center justify-content-center shadow-lg border border-secondary" style="width: 60px; height: 60px; transition: all 0.3s ease;">
+            <i class="fa-solid fa-robot fs-3 text-warning"></i>
+        </div>
+        <!-- Hiệu ứng Pulse nhấp nháy chỉ báo hoạt động -->
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success border border-light" style="padding: 6px; animation: pulse-border 1.5s infinite;">
+            <span class="visually-hidden">AI Online</span>
+        </span>
+    </div>
+
+    <!-- Khung Chatbox -->
+    <div id="aiChatCard" class="card position-fixed bottom-0 end-0 m-4 shadow-lg border border-secondary d-none" style="z-index: 1050; width: 360px; height: 480px; border-radius: 15px; overflow: hidden; display: flex; flex-direction: column;">
+        <!-- Card Header -->
+        <div class="card-header bg-black text-white d-flex align-items-center justify-content-between p-3 border-bottom border-secondary">
+            <div class="d-flex align-items-center gap-2">
+                <div class="bg-dark rounded-circle d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                    <i class="fa-solid fa-robot text-warning"></i>
+                </div>
+                <div>
+                    <h6 class="m-0 fw-bold" style="font-size: 0.95rem;">Trợ lý thời trang AI</h6>
+                    <small class="text-success" style="font-size: 0.75rem;"><i class="fa-solid fa-circle me-1" style="font-size: 0.55rem;"></i>Đang hoạt động</small>
+                </div>
+            </div>
+            <button id="closeAiChat" type="button" class="btn-close btn-close-white" style="font-size: 0.8rem;"></button>
+        </div>
+
+        <!-- Nội dung hội thoại (Scrollable) -->
+        <div id="aiChatBody" class="card-body bg-light p-3" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; font-size: 0.88rem;">
+            <!-- Tin nhắn chào mừng -->
+            <div class="ai-msg d-flex align-items-start gap-2 max-w-75">
+                <div class="bg-black text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; flex-shrink: 0;">
+                    <i class="fa-solid fa-robot text-warning" style="font-size: 0.75rem;"></i>
+                </div>
+                <div class="p-2 rounded bg-white border shadow-sm text-dark" style="border-radius: 0 10px 10px 10px !important;">
+                    Xin chào! Mình là Trợ lý AI của ToSix Store. Mình có thể giúp bạn tư vấn size quần áo chuẩn của shop, gợi ý phối đồ hoặc tư vấn thời trang. Bạn cần mình giúp gì ạ?
+                </div>
+            </div>
+        </div>
+
+        <!-- Ô nhập câu hỏi -->
+        <div class="card-footer bg-white p-2 border-top border-light">
+            <form id="aiChatForm" class="d-flex align-items-center gap-1">
+                <input id="aiChatInput" type="text" class="form-control border-secondary-subtle" placeholder="Nhập câu hỏi..." style="font-size: 0.85rem; border-radius: 20px; height: 36px;" required autocomplete="off" />
+                <button type="submit" class="btn btn-black rounded-circle d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; padding: 0; background: #000; color: #fff; border: none;">
+                    <i class="fa-solid fa-paper-plane" style="font-size: 0.85rem;"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Styles cho Chatbox -->
+    <style>
+        #aiChatBubble:hover div {
+            transform: scale(1.1);
+            background: #222 !important;
+        }
+        @keyframes pulse-border {
+            0% {
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 8px rgba(40, 167, 69, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+            }
+        }
+        .ai-msg, .user-msg {
+            max-width: 85%;
+        }
+        .user-msg {
+            align-self: flex-end;
+        }
+        
+        /* Hiệu ứng gõ chữ của AI (typing dots) */
+        .typing-dots span {
+            width: 6px;
+            height: 6px;
+            margin: 0 2px;
+            background-color: #888;
+            border-radius: 50%;
+            display: inline-block;
+            animation: bounce-dots 1.3s infinite ease-in-out both;
+        }
+        .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce-dots {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+    </style>
+
+    <!-- Script xử lý logic tương tác AI bằng Vanilla JS (Tránh xung đột jQuery) -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            console.log(">>> [AI CHATBOT INITIALIZED]");
+
+            const bubble = document.getElementById('aiChatBubble');
+            const card = document.getElementById('aiChatCard');
+            const closeBtn = document.getElementById('closeAiChat');
+            const form = document.getElementById('aiChatForm');
+            const input = document.getElementById('aiChatInput');
+            const body = document.getElementById('aiChatBody');
+
+            if (!bubble || !card) {
+                console.error(">>> [AI CHATBOT ERROR] Missing elements:", { bubble, card });
+                return;
+            }
+
+            // 1. Bật/Tắt Chatbox
+            bubble.addEventListener('click', function () {
+                console.log(">>> [AI CHATBOT] Bubble clicked!");
+                bubble.classList.add('d-none');
+                card.classList.remove('d-none');
+                if (input) {
+                    setTimeout(() => input.focus(), 100);
+                }
+                scrollToBottom();
+            });
+
+            if (closeBtn) {
+                closeBtn.addEventListener('click', function () {
+                    console.log(">>> [AI CHATBOT] Close button clicked!");
+                    card.classList.add('d-none');
+                    bubble.classList.remove('d-none');
+                });
+            }
+
+            function scrollToBottom() {
+                if (body) {
+                    body.scrollTop = body.scrollHeight;
+                }
+            }
+
+            // Hàm định dạng sơ lược markdown (chữ đậm **, link [text](url), xuống dòng \n) từ AI
+            function formatMarkdown(text) {
+                if (!text) return "";
+                // 1. Link: [text](url) -> <a href="url" class="text-primary fw-bold text-decoration-underline">text</a>
+                let formatted = text.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" class="text-primary fw-bold text-decoration-underline">$1</a>');
+                // 2. Bold: **text** -> <strong>text</strong>
+                formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                // 3. Line breaks: \n -> <br>
+                formatted = formatted.replace(/\n/g, '<br>');
+                return formatted;
+            }
+
+            // 2. Xử lý gửi tin nhắn
+            if (form) {
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const userText = input.value.trim();
+                    if (!userText) return;
+
+                    console.log(">>> [AI CHATBOT] User sent message:", userText);
+
+                    // Thêm tin nhắn của khách vào UI
+                    const userMsgHtml = `
+                        <div class="user-msg d-flex flex-column align-items-end max-w-75" style="align-self: flex-end;">
+                            <div class="p-2 rounded bg-black text-white text-end" style="border-radius: 10px 0 10px 10px !important;">
+                                ${userText}
+                            </div>
+                        </div>
+                    `;
+                    body.insertAdjacentHTML('beforeend', userMsgHtml);
+                    input.value = '';
+                    scrollToBottom();
+
+                    // Thêm hiệu ứng gõ chữ (typing indicator) của AI
+                    const typingHtml = `
+                        <div id="aiTypingIndicator" class="ai-msg d-flex align-items-start gap-2 max-w-75">
+                            <div class="bg-black text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; flex-shrink: 0;">
+                                <i class="fa-solid fa-robot text-warning" style="font-size: 0.75rem;"></i>
+                            </div>
+                            <div class="p-2 rounded bg-white border shadow-sm text-dark typing-dots" style="border-radius: 0 10px 10px 10px !important;">
+                                <span></span><span></span><span></span>
+                            </div>
+                        </div>
+                    `;
+                    body.insertAdjacentHTML('beforeend', typingHtml);
+                    scrollToBottom();
+
+                    // Gọi REST API bằng Fetch API
+                    fetch('/api/ai/chat', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ message: userText })
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network error. Status: ' + response.status);
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        const indicator = document.getElementById('aiTypingIndicator');
+                        if (indicator) indicator.remove();
+
+                        console.log(">>> [AI CHATBOT] Received response:", data);
+
+                        const formattedResponse = formatMarkdown(data.response);
+                        const aiMsgHtml = `
+                            <div class="ai-msg d-flex align-items-start gap-2 max-w-75">
+                                <div class="bg-black text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; flex-shrink: 0;">
+                                    <i class="fa-solid fa-robot text-warning" style="font-size: 0.75rem;"></i>
+                                </div>
+                                <div class="p-2 rounded bg-white border shadow-sm text-dark" style="border-radius: 0 10px 10px 10px !important;">
+                                    ${formattedResponse}
+                                </div>
+                            </div>
+                        `;
+                        body.insertAdjacentHTML('beforeend', aiMsgHtml);
+                        scrollToBottom();
+                    })
+                    .catch(error => {
+                        console.error('>>> [AI CHATBOT ERROR] API request failed:', error);
+                        const indicator = document.getElementById('aiTypingIndicator');
+                        if (indicator) indicator.remove();
+
+                        const errorMsgHtml = `
+                            <div class="ai-msg d-flex align-items-start gap-2 max-w-75">
+                                <div class="bg-black text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; flex-shrink: 0;">
+                                    <i class="fa-solid fa-robot text-warning" style="font-size: 0.75rem;"></i>
+                                </div>
+                                <div class="p-2 rounded bg-danger-subtle border border-danger-subtle text-danger" style="border-radius: 0 10px 10px 10px !important;">
+                                    Đã xảy ra lỗi khi kết nối với máy chủ AI. Bạn vui lòng thử lại nhé.
+                                </div>
+                            </div>
+                        `;
+                        body.insertAdjacentHTML('beforeend', errorMsgHtml);
+                        scrollToBottom();
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+</html>

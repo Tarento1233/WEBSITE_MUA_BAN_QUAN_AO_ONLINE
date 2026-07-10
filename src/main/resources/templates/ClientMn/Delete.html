@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{shared/_layoutAdmin :: layout(~{::title}, ~{::#main-content})}">
+
+    <title>Xác nhận Xóa tài khoản - ToSix Admin</title>
+
+    <div id="main-content">
+        <div class="row justify-content-center mt-5">
+            <div class="col-md-6">
+                <div class="card border-danger shadow">
+                    <div class="card-header bg-danger text-white text-center py-3">
+                        <h4 class="m-0"><i class="fa-solid fa-triangle-exclamation me-2"></i>CẢNH BÁO XÓA TÀI KHOẢN</h4>
+                    </div>
+                    <div class="card-body text-center p-4">
+                        <p class="fs-5 fw-bold">Bạn có chắc chắn muốn xóa tài khoản này khỏi hệ thống?</p>
+                        <p class="text-muted small">Hành động này sẽ xóa vĩnh viễn dữ liệu và không thể khôi phục lại.</p>
+
+                        <div class="alert alert-light border d-inline-block text-start shadow-sm" style="min-width: 320px;">
+                            <p class="mb-2"><strong><i class="fa-solid fa-hashtag me-1"></i> Mã TK:</strong> <span th:text="${tk.matk}"></span></p>
+                            <p class="mb-2"><strong><i class="fa-solid fa-user me-1"></i> Họ tên:</strong> <span th:text="${tk.tenkh}"></span></p>
+                            <p class="mb-2"><strong><i class="fa-solid fa-envelope me-1"></i> Email:</strong> <span th:text="${tk.email}"></span></p>
+                            <p class="mb-0"><strong><i class="fa-solid fa-shield me-1"></i> Vai trò:</strong> 
+                                <span th:text="${tk.maquyen.maquyen == 1 ? 'Quản trị viên' : 'Khách hàng'}" 
+                                      th:class="${tk.maquyen.maquyen == 1 ? 'text-danger fw-bold' : 'text-success fw-bold'}">
+                                </span>
+                            </p>
+                        </div>
+
+                        <div class="mt-4">
+                            <form th:action="@{/ClientMn/Delete}" method="post">
+                                <input type="hidden" name="id" th:value="${tk.matk}" />
+                                
+                                <div class="d-flex justify-content-center gap-3">
+                                    <button type="submit" class="btn btn-danger px-4 py-2 fw-bold">
+                                        <i class="fa-solid fa-trash-can me-1"></i> Xác nhận Xóa
+                                    </button>
+                                    <a th:href="@{/ClientMn/Index}" class="btn btn-secondary px-4 py-2">
+                                        <i class="fa-solid fa-xmark me-1"></i> Hủy bỏ
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</html>

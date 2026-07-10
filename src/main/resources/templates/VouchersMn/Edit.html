@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{shared/_layoutAdmin :: layout(~{::title}, ~{::#main-content})}">
+
+    <title>Thông tin Voucher - ToSix Admin</title>
+
+    <div id="main-content">
+        <div class="card mt-4 shadow-sm border-0">
+            <div class="card-header bg-black text-white py-3">
+                <h4 class="fw-bold m-0"><i class="fa-solid fa-ticket me-2"></i>Thông tin Voucher</h4>
+            </div>
+
+            <div class="card-body p-4">
+                <form th:action="${voucher.magg == null} ? @{/VouchersMn/Create} : @{/VouchersMn/Edit}" 
+                      th:object="${voucher}" method="post">
+                    
+                    <input type="hidden" th:field="*{magg}" />
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="fw-bold mb-1">Mức giảm (%)</label>
+                                <input type="number" th:field="*{mucgiam}" class="form-control" 
+                                       placeholder="Ví dụ: 10" max="99" min="1" required />
+                                <div class="text-muted small">Nhập số từ 1 đến 99</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="fw-bold mb-1">Ngày bắt đầu</label>
+                                <input type="date" th:field="*{ngaybd}" class="form-control" required />
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="fw-bold mb-1">Ngày kết thúc</label>
+                                <input type="date" th:field="*{ngaykt}" class="form-control" required />
+                            </div>
+
+                            <div th:if="${error}" class="alert alert-danger py-2 mb-3">
+                                <i class="fa-solid fa-circle-exclamation me-2"></i>
+                                <span th:text="${error}"></span>
+                            </div>
+
+                            <div class="mt-4">
+                                <button type="submit" class="btn btn-success px-4">
+                                    <i class="fa-solid fa-save me-1"></i> Lưu Voucher
+                                </button>
+                                <a th:href="@{/VouchersMn/Index}" class="btn btn-secondary ms-2 px-4">
+                                    Quay lại
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-5 offset-md-1">
+                            <div class="alert alert-info border-0 shadow-sm">
+                                <h5><i class="fa-solid fa-lightbulb"></i> Lưu ý</h5>
+                                <ul class="mb-0">
+                                    <li>Mức giảm tính theo phần trăm trên tổng đơn hàng.</li>
+                                    <li>Ngày bắt đầu không nên là ngày quá khứ.</li>
+                                    <li>Ngày kết thúc phải sau ngày bắt đầu.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</html>

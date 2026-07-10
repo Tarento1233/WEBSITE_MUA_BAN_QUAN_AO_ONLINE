@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{shared/_layout :: layout(~{::title}, ~{::#main-content})}">
+
+    <title>Đánh giá đơn hàng - ToSix</title>
+
+    <div id="main-content">
+        <div class="container mt-5 pt-4 mb-5" style="max-width: 650px;">
+            
+            <div th:if="${SuccessReview != null}" class="alert alert-success shadow-sm">
+                <i class="fa-solid fa-circle-check me-2"></i>
+                <span th:text="${SuccessReview}"></span>
+            </div>
+
+            <div class="card shadow border-0">
+                <div class="card-header bg-dark text-white py-3 text-center">
+                    <h4 class="fw-bold m-0" th:text="'ĐÁNH GIÁ ĐƠN HÀNG #' + ${MaHD}"></h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" th:action="@{/Order/ReviewOrder}">
+                        
+                        <input type="hidden" name="mahd" th:value="${MaHD}" />
+
+                        <div class="mb-4">
+                            <label class="fw-bold mb-2">Mức độ hài lòng (Số sao) <span class="text-danger">*</span></label>
+                            <select name="sosao" class="form-select form-select-lg text-warning fw-bold" required>
+                                <option value="" class="text-dark">-- Chọn số sao --</option>
+                                <option value="5">★★★★★ (Tuyệt vời)</option>
+                                <option value="4">★★★★ (Tốt)</option>
+                                <option value="3">★★★ (Bình thường)</option>
+                                <option value="2">★★ (Tệ)</option>
+                                <option value="1">★ (Rất tệ)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="fw-bold mb-2">Nội dung đánh giá <span class="text-danger">*</span></label>
+                            <textarea name="mota"
+                                      class="form-control bg-light"
+                                      rows="5"
+                                      placeholder="Chia sẻ cảm nhận của bạn về sản phẩm và dịch vụ nhé..."
+                                      required></textarea>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a th:href="@{/Order/MyOrders}" class="btn btn-outline-secondary px-4 py-2 fw-bold">
+                                <i class="fa-solid fa-arrow-left me-1"></i> Trở về
+                            </a>
+                            <button type="submit" class="btn btn-dark px-4 py-2 fw-bold">
+                                <i class="fa-solid fa-paper-plane me-1"></i> Gửi đánh giá
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</html>

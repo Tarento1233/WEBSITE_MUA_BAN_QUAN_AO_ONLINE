@@ -1,0 +1,73 @@
+<div th:replace="~{shared/_layout :: layout(~{::title}, ~{::#main-content})}">
+
+    <title>Xác thực Email - ToSix Store</title>
+
+    <div id="main-content">
+        <link th:href="@{/Content/Css/VerifyOTP.css}" rel="stylesheet" />
+
+        <div class="otp-wrapper">
+
+            <div class="otp-title">Xác nhận Email</div>
+
+            <div th:if="${Success}" class="alert alert-success text-center" th:text="${Success}"></div>
+
+            <div th:if="${Error}" class="alert alert-danger text-center" th:text="${Error}"></div>
+
+            <p class="text-center text-muted mb-4">
+                Mã OTP đã được gửi đến email của bạn.<br />
+                Vui lòng kiểm tra hộp thư và nhập mã bên dưới.
+            </p>
+
+            <form th:action="@{/Account/VerifyOTP}" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Mã OTP</label>
+                    <input type="text" name="otp" class="form-control text-center fs-4 fw-bold" 
+                           maxlength="6" required placeholder="••••••" />
+                </div>
+
+                <button type="submit" class="btn btn-verify w-100 py-2">Xác nhận</button>
+
+                <p th:if="${Error}" class="text-danger text-center mt-3 fw-bold" th:text="${Error}"></p>
+            </form>
+
+            <div class="text-center mt-3">
+                <form th:action="@{/Account/ResendOTP}" method="post">
+                    <button type="submit" id="resendBtn" class="resend btn btn-link p-0" style="text-decoration:none;">
+                        Gửi lại mã OTP
+                    </button>
+                </form>
+
+                <p id="countdown" class="text-muted mt-2" style="display:none;"></p>
+            </div>
+        </div>
+
+        <script th:inline="javascript">
+            let timeLeft = 60;
+
+            function startCountdown() {
+                // Sử dụng jQuery (đảm bảo layout đã import jQuery)
+                $("#resendBtn").prop("disabled", true).css("color", "#aaa");
+                $("#countdown").show();
+
+                let timer = setInterval(function () {
+                    timeLeft--;
+                    $("#countdown").text("Bạn có thể gửi lại sau " + timeLeft + " giây");
+
+                    if (timeLeft <= 0) {
+                        clearInterval(timer);
+                        $("#resendBtn").prop("disabled", false).css("color", "#4e4376");
+                        $("#countdown").hide();
+                        timeLeft = 60; // Reset lại cho lần sau
+                    }
+                }, 1000);
+            }
+
+            /* Thymeleaf Inline Javascript: 
+               Kiểm tra nếu có thông báo Success (vừa bấm gửi lại mã) thì kích hoạt đếm ngược 
+            */
+            /*[# th:if="${Success != null}"]*/
+            startCountdown();
+            /*[/]*/
+        </script>
+    </div>
+</div>

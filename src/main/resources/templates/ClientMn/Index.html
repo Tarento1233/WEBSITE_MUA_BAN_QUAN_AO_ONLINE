@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{shared/_layoutAdmin :: layout(~{::title}, ~{::#main-content})}">
+
+    <title>Danh sách Tài khoản - ToSix Admin</title>
+
+    <div id="main-content">
+        <div class="card mt-4 shadow-sm border-0">
+            <div class="card-header bg-black text-white py-3">
+                <h4 class="fw-bold m-0"><i class="fa-solid fa-users-gear me-2"></i>Danh sách Tài khoản Hệ thống</h4>
+            </div>
+            
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover m-0 align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Mã TK</th>
+                                <th>Thông tin người dùng</th>
+                                <th>Email / SĐT</th>
+                                <th>Quyền hiện tại</th>
+                                <th class="text-center">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="item : ${accounts}">
+                                <td th:text="'#' + ${item.matk}"></td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img th:src="@{'/Content/Avatar/' + ${item.anhdaidien != null and item.anhdaidien != '' ? item.anhdaidien : 'macdinh.png'}}" 
+                                             style="width:40px;height:40px;border-radius:50%; object-fit: cover; border: 1px solid #ddd;" />
+                                        
+                                        <span class="fw-bold" th:text="${item.tenkh}"></span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div><i class="fa-solid fa-envelope me-1 text-primary"></i> <span th:text="${item.email}"></span></div>
+                                    <div class="text-muted small"><i class="fa-solid fa-phone me-1"></i> <span th:text="${item.sdt}"></span></div>
+                                </td>
+                                <td>
+                                    <span th:if="${item.maquyen.maquyen == 1}" class="badge bg-danger rounded-pill px-3">
+                                        <i class="fa-solid fa-shield-halved me-1"></i> Quản trị viên
+                                    </span>
+                                    <span th:unless="${item.maquyen.maquyen == 1}" class="badge bg-success rounded-pill px-3">
+                                        <i class="fa-solid fa-user me-1"></i> Khách hàng
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group">
+                                        <a th:href="@{/ClientMn/Edit/{id}(id=${item.matk})}" class="btn btn-sm btn-outline-primary" title="Phân quyền">
+                                            <i class="fa-solid fa-user-shield"></i>
+                                        </a>
+                                        <a th:href="@{/ClientMn/Delete/{id}(id=${item.matk})}" class="btn btn-sm btn-outline-danger" title="Xóa tài khoản">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            
+                            <tr th:if="${#lists.isEmpty(accounts)}">
+                                <td colspan="5" class="text-center py-4 text-muted">Không có tài khoản nào trong hệ thống.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</html>

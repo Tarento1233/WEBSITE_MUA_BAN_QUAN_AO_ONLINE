@@ -1,0 +1,223 @@
+<div th:replace="~{shared/_layout :: layout(~{::title}, ~{::#main-content})}">
+
+    <title>Cửa hàng - ToSix Store</title>
+
+    <div id="main-content">
+        <style>
+            /* --- CSS CHO SIDEBAR DROPDOWN --- */
+            .filter-section { margin-bottom: 15px; }
+            .sidebar-dropdown { position: relative; width: 100%; }
+            .dropdown-btn {
+                background-color: #000; color: white; padding: 12px 15px; font-size: 14px;
+                border: none; cursor: pointer; width: 100%; text-align: left;
+                display: flex; justify-content: space-between; align-items: center;
+                text-transform: uppercase; font-weight: bold; border-radius: 4px;
+            }
+            .dropdown-btn:hover { background-color: #333; }
+            .dropdown-content {
+                display: none; position: absolute; top: 100%; left: 0; background-color: #fff;
+                min-width: 100%; box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+                z-index: 100; border: 1px solid #ddd;
+            }
+            .dropdown-content a {
+                color: #333; padding: 10px 15px; text-decoration: none; display: block;
+                border-bottom: 1px solid #eee; font-size: 14px;
+            }
+            .dropdown-content a:hover {
+                background-color: #f1f1f1; color: #d0021b; padding-left: 20px; transition: all 0.2s;
+            }
+            .sidebar-dropdown:hover .dropdown-content { display: block; }
+            .dropdown-content a.active { background-color: #eee; color: #d0021b; font-weight: bold; }
+
+            /* --- CSS CHO PHẦN GIÁ VÀ SIZE --- */
+            .filter-title {
+                font-weight: bold; text-transform: uppercase; font-size: 14px;
+                margin-bottom: 10px; display: block; border-bottom: 2px solid #000; padding-bottom: 5px;
+            }
+            .size-tag {
+                display: inline-block; border: 1px solid #ccc; padding: 5px 12px;
+                margin: 3px; color: #333; text-decoration: none; font-size: 13px; border-radius: 20px;
+            }
+            .size-tag:hover, .size-tag.active { background-color: #000; color: white; border-color: #000; }
+            .price-link { display: block; color: #555; padding: 5px 0; text-decoration: none; }
+            .price-link.active, .price-link:hover { color: #d0021b; font-weight: bold; }
+
+            /* Product Card */
+            .product-card { transition: transform 0.3s; height: 100%; }
+            .product-card:hover { box-shadow: 0 4px 15px rgba(0,0,0,0.1); transform: translateY(-5px); }
+            .product-img { height: 200px; object-fit: contain; width: 100%; }
+
+            /* CUSTOM PAGINATION */
+            .pagination-container .pagination { margin-bottom: 0; gap: 5px; }
+            .pagination-container .page-link {
+                color: #333; border: 1px solid #e0e0e0; padding: 8px 16px; border-radius: 4px;
+                transition: all 0.3s ease; font-weight: 500; background-color: #fff;
+            }
+            .pagination-container .page-link:hover {
+                background-color: #f8f9fa; color: #000; border-color: #333;
+                transform: translateY(-1px); box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            }
+            .pagination-container .page-item.active .page-link {
+                background-color: #000; border-color: #000; color: #fff; pointer-events: none;
+            }
+            .pagination-container .page-item.disabled .page-link {
+                color: #ccc; background-color: #f9f9f9; border-color: #eee; cursor: not-allowed;
+            }
+        </style>
+
+        <div class="container mt-5 pt-5">
+            <div style="border-top: 1px solid #000; margin-bottom: 20px; padding-top: 10px; ">
+                <h3 class="fw-bold">DANH SÁCH SẢN PHẨM</h3>
+            </div>
+            <hr />
+
+            <div class="row">
+                <div class="col-md-3">
+                    
+                    <div class="filter-section">
+                        <div class="sidebar-dropdown">
+                            <button class="dropdown-btn">DANH MỤC <span>&#9662;</span></button>
+                            <div class="dropdown-content">
+                                <a th:href="@{/Product/Index(searchString=${SearchString})}">Tất cả</a>
+                                <th:block th:if="${ListDanhMuc != null}">
+                                    <a th:each="dm : ${ListDanhMuc}" 
+                                       th:href="@{/Product/Index(categoryID=${dm.madm}, searchString=${SearchString})}"
+                                       th:classappend="${CurrentCategory == dm.madm} ? 'active' : ''"
+                                       th:text="${dm.tendm}"></a>
+                                </th:block>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-section">
+                        <div class="sidebar-dropdown">
+                            <button class="dropdown-btn">THƯƠNG HIỆU <span>&#9662;</span></button>
+                            <div class="dropdown-content">
+                                <a th:href="@{/Product/Index(categoryID=${CurrentCategory}, priceRange=${CurrentPrice})}">Tất cả</a>
+                                <th:block th:if="${ListThuongHieu != null}">
+                                    <a th:each="th : ${ListThuongHieu}" 
+                                       th:href="@{/Product/Index(brandID=${th.math}, categoryID=${CurrentCategory}, priceRange=${CurrentPrice})}"
+                                       th:classappend="${CurrentBrand == th.math} ? 'active' : ''"
+                                       th:text="${th.tenth}"></a>
+                                </th:block>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-section">
+                        <div class="sidebar-dropdown">
+                            <button class="dropdown-btn">LOẠI SẢN PHẨM <span>&#9662;</span></button>
+                            <div class="dropdown-content">
+                                <a th:href="@{/Product/Index(categoryID=${CurrentCategory}, priceRange=${CurrentPrice})}">Tất cả</a>
+                                <th:block th:if="${ListLoai != null}">
+                                    <a th:each="l : ${ListLoai}" 
+                                       th:href="@{/Product/Index(typeID=${l.maloai}, categoryID=${CurrentCategory}, priceRange=${CurrentPrice})}"
+                                       th:classappend="${CurrentType == l.maloai} ? 'active' : ''"
+                                       th:text="${l.tenloai}"></a>
+                                </th:block>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-section mt-4">
+                        <span class="filter-title">KÍCH CỠ</span>
+                        <div>
+                            <a th:href="@{/Product/Index(categoryID=${CurrentCategory}, brandID=${CurrentBrand}, priceRange=${CurrentPrice})}"
+                               th:classappend="${CurrentSize == null} ? 'active' : ''" class="size-tag">All</a>
+                            <th:block th:if="${ListSize != null}">
+                                <a th:each="sz : ${ListSize}" 
+                                   th:href="@{/Product/Index(sizeID=${sz.mas}, categoryID=${CurrentCategory}, brandID=${CurrentBrand}, priceRange=${CurrentPrice})}"
+                                   th:classappend="${CurrentSize == sz.mas} ? 'active' : ''" class="size-tag" th:text="${sz.tens}"></a>
+                            </th:block>
+                        </div>
+                    </div>
+
+                    <div class="filter-section mt-4">
+                        <span class="filter-title">KHOẢNG GIÁ</span>
+                        <a th:href="@{/Product/Index(priceRange='', categoryID=${CurrentCategory}, brandID=${CurrentBrand}, typeID=${CurrentType}, sizeID=${CurrentSize})}" th:classappend="${CurrentPrice == null or CurrentPrice == ''} ? 'active' : ''" class="price-link">Tất cả</a>
+                        <a th:href="@{/Product/Index(priceRange='under100', categoryID=${CurrentCategory}, brandID=${CurrentBrand}, typeID=${CurrentType}, sizeID=${CurrentSize})}" th:classappend="${CurrentPrice == 'under100'} ? 'active' : ''" class="price-link">Dưới 100k</a>
+                        <a th:href="@{/Product/Index(priceRange='100-300', categoryID=${CurrentCategory}, brandID=${CurrentBrand}, typeID=${CurrentType}, sizeID=${CurrentSize})}" th:classappend="${CurrentPrice == '100-300'} ? 'active' : ''" class="price-link">100k - 300k</a>
+                        <a th:href="@{/Product/Index(priceRange='300-500', categoryID=${CurrentCategory}, brandID=${CurrentBrand}, typeID=${CurrentType}, sizeID=${CurrentSize})}" th:classappend="${CurrentPrice == '300-500'} ? 'active' : ''" class="price-link">300k - 500k</a>
+                        <a th:href="@{/Product/Index(priceRange='above500', categoryID=${CurrentCategory}, brandID=${CurrentBrand}, typeID=${CurrentType}, sizeID=${CurrentSize})}" th:classappend="${CurrentPrice == 'above500'} ? 'active' : ''" class="price-link">Trên 500k</a>
+                    </div>
+                </div>
+
+                <div class="col-md-9">
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <form th:action="@{/Product/Index}" method="get">
+                                <div class="input-group">
+                                    <input type="text" class="form-control" placeholder="Tìm tên sản phẩm..." name="searchString" th:value="${SearchString}">
+                                    
+                                    <input type="hidden" name="categoryID" th:value="${CurrentCategory}" th:if="${CurrentCategory != null}" />
+                                    <input type="hidden" name="brandID" th:value="${CurrentBrand}" th:if="${CurrentBrand != null}" />
+                                    
+                                    <button class="btn btn-dark" type="submit"><i class="fa fa-search"></i> Tìm</button>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <select class="form-select" onchange="location = this.value;">
+                                <option th:value="@{/Product/Index(sortOrder='default', categoryID=${CurrentCategory})}" th:selected="${CurrentSort == null or CurrentSort == 'default'}">Sắp xếp mặc định</option>
+                                <option th:value="@{/Product/Index(sortOrder='price_asc', categoryID=${CurrentCategory})}" th:selected="${CurrentSort == 'price_asc'}">Giá thấp đến cao</option>
+                                <option th:value="@{/Product/Index(sortOrder='price_desc', categoryID=${CurrentCategory})}" th:selected="${CurrentSort == 'price_desc'}">Giá cao đến thấp</option>
+                                <option th:value="@{/Product/Index(sortOrder='sales', categoryID=${CurrentCategory})}" th:selected="${CurrentSort == 'sales'}">Lượt bán</option>
+                                <option th:value="@{/Product/Index(sortOrder='newest', categoryID=${CurrentCategory})}" th:selected="${CurrentSort == 'newest'}">Mới nhất</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <th:block th:if="${sanPhams != null and !sanPhams.isEmpty()}">
+                            <div class="col-md-4 col-sm-6 mb-4" th:each="item : ${sanPhams}">
+                                <div class="card product-card border-0">
+                                    <a th:href="@{/Product/ChiTietSP(masp=${item.masp})}">
+                                        <img th:src="@{'/Content/ImageSP/' + ${item.anhchinh}}" class="product-img card-img-top" th:alt="${item.tensp}" />
+                                    </a>
+                                    <div class="card-body text-center">
+                                        <h6 class="card-title text-truncate">
+                                            <a th:href="@{/Product/ChiTietSP(masp=${item.masp})}" class="text-decoration-none text-dark" th:text="${item.tensp}">Tên SP</a>
+                                        </h6>
+                                        <p class="text-danger fw-bold" th:text="${#numbers.formatDecimal(item.giaban, 0, 'COMMA', 0, 'POINT')} + ' đ'"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </th:block>
+                        <th:block th:unless="${sanPhams != null and !sanPhams.isEmpty()}">
+                            <div class="col-12 text-center py-5">
+                                <h4 class="text-muted">Không tìm thấy sản phẩm.</h4>
+                            </div>
+                        </th:block>
+                    </div>
+
+                    <div class="row mt-5">
+                        <div class="col-12 d-flex justify-content-center pagination-container">
+                            <th:block th:if="${TotalPages > 1}">
+                                <nav aria-label="Page navigation">
+                                    <ul class="pagination">
+                                        <li class="page-item" th:classappend="${CurrentPage == 1} ? 'disabled' : ''">
+                                            <a class="page-link" th:href="${CurrentPage > 1} ? @{/Product/Index(page=${CurrentPage - 1}, sortOrder=${CurrentSort}, categoryID=${CurrentCategory}, brandID=${CurrentBrand}, typeID=${CurrentType}, sizeID=${CurrentSize}, priceRange=${CurrentPrice}, searchString=${SearchString})} : '#'" aria-label="Previous">
+                                                <span aria-hidden="true">&laquo;</span>
+                                            </a>
+                                        </li>
+
+                                        <li class="page-item" th:each="i : ${#numbers.sequence(1, TotalPages)}" th:classappend="${i == CurrentPage} ? 'active' : ''">
+                                            <a class="page-link" th:href="@{/Product/Index(page=${i}, sortOrder=${CurrentSort}, categoryID=${CurrentCategory}, brandID=${CurrentBrand}, typeID=${CurrentType}, sizeID=${CurrentSize}, priceRange=${CurrentPrice}, searchString=${SearchString})}" th:text="${i}"></a>
+                                        </li>
+
+                                        <li class="page-item" th:classappend="${CurrentPage == TotalPages} ? 'disabled' : ''">
+                                            <a class="page-link" th:href="${CurrentPage < TotalPages} ? @{/Product/Index(page=${CurrentPage + 1}, sortOrder=${CurrentSort}, categoryID=${CurrentCategory}, brandID=${CurrentBrand}, typeID=${CurrentType}, sizeID=${CurrentSize}, priceRange=${CurrentPrice}, searchString=${SearchString})} : '#'" aria-label="Next">
+                                                <span aria-hidden="true">&raquo;</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </th:block>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

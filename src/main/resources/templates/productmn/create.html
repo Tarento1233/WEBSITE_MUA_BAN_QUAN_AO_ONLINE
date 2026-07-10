@@ -1,0 +1,104 @@
+<div th:replace="~{shared/_layoutAdmin :: layout(~{::title}, ~{::#main-content})}">
+    <title>Thêm mới Hàng Hoá - Admin</title>
+    
+    <div id="main-content">
+        <div class="card mt-4 shadow">
+            <div class="card-header bg-success text-white">
+                <h4 class="m-0">Thêm mới Hàng Hoá</h4>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/ProductMn/Create}" method="post" enctype="multipart/form-data" th:object="${sanpham}">
+                    <div class="form-horizontal">
+                        
+                        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Tên sản phẩm</label>
+                                    <input type="text" th:field="*{tensp}" class="form-control" required="required" />
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Giá bán (VNĐ)</label>
+                                        <input type="number" th:field="*{giaban}" class="form-control" min="0" />
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Số lượng tổng</label>
+                                        <input type="number" th:field="*{soluong}" class="form-control" min="0" />
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Mô tả sản phẩm</label>
+                                    <textarea th:field="*{mota}" class="form-control" rows="5"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4 border-start">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Danh mục (Category)</label>
+                                    <select name="madm" class="form-select" required>
+                                        <option value="">--- Chọn Danh mục ---</option>
+                                        <option th:each="dm : ${ListDanhMuc}" th:value="${dm.madm}" th:text="${dm.tendm}"></option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Thương hiệu (Brand)</label>
+                                    <select name="math" class="form-select" required>
+                                        <option value="">--- Chọn Thương hiệu ---</option>
+                                        <option th:each="th : ${ListTH}" th:value="${th.math}" th:text="${th.tenth}"></option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Loại sản phẩm</label>
+                                    <select name="maloai" class="form-select" required>
+                                        <option value="">--- Chọn Loại ---</option>
+                                        <option th:each="loai : ${ListLoai}" th:value="${loai.maloai}" th:text="${loai.tenloai}"></option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Nhà cung cấp</label>
+                                    <select name="mancc" class="form-select" required>
+                                        <option value="">--- Chọn NCC ---</option>
+                                        <option th:each="ncc : ${ListNCC}" th:value="${ncc.mancc}" th:text="${ncc.tenncc}"></option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Ảnh đại diện</label>
+                                    <input type="file" name="ImageFile" class="form-control" onchange="previewImage(this)" />
+                                    <div class="mt-2 text-center">
+                                        <img id="preview" th:src="@{/Content/ImageSP/no-image.png}" style="max-width: 100%; height: 150px; object-fit: contain; display: none;" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 text-center">
+                            <button type="submit" class="btn btn-success px-5"><i class="fa-solid fa-save"></i> Lưu Sản Phẩm</button>
+                            <a th:href="@{/ProductMn/Index}" class="btn btn-secondary px-4">Quay lại</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script>
+            function previewImage(input) {
+                if (input.files && input.files[0]) {
+                    var reader = new FileReader();
+                    reader.onload = function (e) {
+                        // Nhớ đảm bảo LayoutAdmin đã có link thư viện jQuery nhé
+                        $('#preview').attr('src', e.target.result).show();
+                    }
+                    reader.readAsDataURL(input.files[0]);
+                }
+            }
+        </script>
+    </div>
+</div>
